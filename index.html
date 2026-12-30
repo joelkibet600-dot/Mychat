@@ -1,5 +1,4 @@
-
-<meta charset="utf-8">
+<meta charset="utf-8"><title>MyChat</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=100 height=100 rx=22 fill=%22%2300a884%22/><text x=50 y=68 font-size=55 text-anchor=middle>💬</text></svg>">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{margin:0;font-family:Arial;background:#0b141a;color:#e9edef}
@@ -48,7 +47,7 @@ border-radius:18px;background:#00a884;color:#000;font-size:30px}
 <span class="chip" onclick="setFilter('groups',this)">Groups</span></div>
 <div class="box"><b id="myinfo"></b>
 <input id="fcode" placeholder="Code ya mtu, MC-...">
-<button onclick="addFriend()">Add kwa code</button></div>
+<button onclick="addFriend()">Add kwa code</button><p id=ferr style=color:#ff6b6b></p></div>
 <div id="friends"></div>
 <button class="fab" onclick="fcode.focus()">+</button>
 <nav><span onclick="drawFriends();scrollTo(0,0)">💬<br>Chats</span><span onclick="showStatus()">⭕<br>Updates</span>
@@ -81,7 +80,7 @@ f.name+'</b><br><small>'+f.code+(window._unread&&window._unread[f.code]?' • '+
 let st=document.createElement('span');st.textContent=f.fav?' ⭐':' ☆';st.style.fontSize='20px';st.onclick=e=>{e.stopPropagation();f.fav=!f.fav;localStorage.friends=JSON.stringify(friends);drawFriends()};d.appendChild(st);d.onclick=()=>openChat(f);box.appendChild(d)})}
 async function addFriend(){let c=fcode.value.trim().toUpperCase();
 let r=await fetch('/find?code='+c),f=await r.json();
-if(f.error)return alert(f.error);
+if(f.error)return ferr.textContent=f.error;
 if(!friends.find(x=>x.code==f.code)){friends.push(f);
 localStorage.friends=JSON.stringify(friends)}openChat(f)}
 function openChat(f){cur=f;document.getElementById('home').style.display='none';
@@ -95,7 +94,7 @@ d.className='msg '+(m.from==me.code?'me':'them');
 if(m.image){let im=document.createElement('img');im.src=m.image;im.style.cssText='max-width:220px;border-radius:8px;display:block';d.appendChild(im)}else if(m.audio){let a=document.createElement('audio');a.controls=true;a.src=m.audio;d.appendChild(a)}else d.textContent=m.text+' ';
 let s=document.createElement('small');
 s.textContent=(m.time?new Date(m.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(m.from==me.code?(m.read?' ✓✓':' ✓')+(m.edited?' edited':''):'');
-d.appendChild(s);if(m.from==me.code){if(!m.audio&&!m.image){let e=document.createElement('span');e.textContent=' ✏️';e.onclick=async()=>{let t=prompt('Edit message:',m.text);if(t&&t.trim()&&t!=m.text){await post('/edit',{token:me.token,time:m.time,text:t});window._sig='';load()}};d.appendChild(e)}let x=document.createElement('span');x.textContent=' 🗑';x.onclick=async()=>{let c=prompt('Futa:\n1. Hii tu\n2. Zote zangu kwa huyu mtu');if(c=='1')await post('/delete',{token:me.token,time:m.time});else if(c=='2')await post('/delete',{token:me.token,all:1,to:cur.code});else return;window._sig='';load()};d.appendChild(x)}msgs.appendChild(d)});
+d.appendChild(s);if(m.from==me.code){if(!m.audio&&!m.image){let e=document.createElement('span');e.textContent=' ✏️';e.onclick=async()=>{let t=prompt('Edit message:',m.text);if(t&&t.trim()&&t!=m.text){await post('/edit',{token:me.token,time:m.time,text:t});window._sig='';load()}};d.appendChild(e)}let x=document.createElement('span');x.textContent=' 🗑';x.onclick=async()=>{let c=await new Promise(r=>{let d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;display:flex;align-items:center;justify-content:center';d.innerHTML='<div style="background:#1f2c34;padding:20px;border-radius:14px;width:80%"><button id=del1>Futa hii tu</button><button id=del2>Futa zote zangu</button><button id=del0 style="background:#2a3942">Cancel</button></div>';document.body.appendChild(d);del1.onclick=()=>{d.remove();r('1')};del2.onclick=()=>{d.remove();r('2')};del0.onclick=()=>{d.remove();r('0')}});if(c=='1')await post('/delete',{token:me.token,time:m.time});else if(c=='2')await post('/delete',{token:me.token,all:1,to:cur.code});else return;window._sig='';load()};d.appendChild(x)}msgs.appendChild(d)});
 msgs.scrollTop=msgs.scrollHeight}
 async function send(){let t=text.value.trim();if(!t||!cur)return;
 text.value='';let ob=JSON.parse(localStorage.outbox||'[]');ob.push({id:Date.now()+'-'+Math.random(),to:cur.code,text:t});localStorage.outbox=JSON.stringify(ob);flushOutbox()}
