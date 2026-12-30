@@ -1,44 +1,134 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MyChat</title>
-  <style>
-    body { font-family: Arial; margin: 0; }
-    #messages { list-style: none; padding: 10px; margin-bottom: 60px; }
-    #messages li { padding: 8px; margin: 5px 0; background: #eee; border-radius: 8px; }
-    form { position: fixed; bottom: 0; width: 100%; display: flex; }
-    input { flex: 1; padding: 15px; font-size: 16px; }
-    button { padding: 15px; background: green; color: white; border: none; }
-  </style>
-</head>
-<body>
-  <ul id="messages"></ul>
-  <form id="form">
-    <input id="input" placeholder="Andika message..." autocomplete="off">
-    <button>Send</button>
-  </form>
-  <script src="/socket.io/socket.io.js"></script>
-  <script>
-    const socket = io();
-    const form = document.getElementById("form");
-    const input = document.getElementById("input");
-    const messages = document.getElementById("messages");
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (input.value) {
-        socket.emit("chat message", input.value);
-        input.value = "";
-      }
-    });
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;font-family:Arial;background:#0b141a;color:#e9edef}
+header{padding:18px 16px 8px;font-size:26px;font-weight:bold;
+display:flex;justify-content:space-between}
+.search{background:#1f2c34;margin:10px 16px;padding:13px;
+border-radius:28px;color:#8696a0}
+.chips{display:flex;gap:8px;padding:6px 16px}
+.chip{background:#1f2c34;padding:8px 14px;border-radius:18px}
+.chip.on{background:#103529;color:#00a884}
+.box{background:#1f2c34;margin:16px;padding:16px;border-radius:14px}
+input{width:100%;box-sizing:border-box;padding:13px;margin:6px 0;
+background:#2a3942;color:#fff;border:0;border-radius:9px;font-size:16px}
+button{background:#00a884;color:#fff;border:0;padding:13px;
+border-radius:9px;width:100%;font-size:16px;margin:6px 0}
+.chat{display:flex;gap:13px;padding:14px 16px;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;background:#6a7f8c;
+display:flex;align-items:center;justify-content:center;font-size:22px}
+.chat small{color:#8696a0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#1f2c34;
+display:flex;justify-content:space-around;padding:12px 0;font-size:13px}
+.fab{position:fixed;right:18px;bottom:82px;width:58px;height:58px;
+border-radius:18px;background:#00a884;color:#000;font-size:30px}
+#room{display:none;height:100vh;flex-direction:column}
+#msgs{flex:1;overflow:auto;padding:12px}
+.msg{background:#1f2c34;padding:10px;border-radius:10px;margin:6px;max-width:75%}
+.me{background:#005c4b;margin-left:auto}
+#bar{display:flex;padding:10px;gap:8px}#bar input{flex:1;border-radius:25px}
+#bar button{width:50px;border-radius:50%}
+#bar{padding:6px 8px;align-items:center}#bar input{padding:9px 14px;font-size:15px;margin:0;height:40px;box-sizing:border-box}#bar button{width:40px;height:40px;padding:0;font-size:16px;flex:none}#bar{position:fixed;bottom:0;left:0;right:0;background:#0b141a;z-index:5}#msgs{padding-bottom:76px}#msgs>*{font-size:14px !important;line-height:1.35 !important;padding:6px 9px !important;max-width:72% !important;margin:3px 0 !important;border-radius:10px !important}#msgs{display:flex !important;flex-direction:column !important}#msgs>*{width:fit-content !important;max-width:75% !important}.me{margin-left:auto !important;align-self:flex-end !important}.msg small{font-size:10px;opacity:.75;margin-left:6px;white-space:nowrap}.them{align-self:flex-start !important}.msg audio{width:210px;height:36px;display:block}</style>
+<div id="auth"><header>MyChat</header><div id="srow" style="display:flex;gap:14px;overflow-x:auto;padding:10px;background:#fff"></div><div class="box">
+<h3>Register</h3>
+<input id="rname" placeholder="Jina lako">
+<input id="rpass" type="password" placeholder="Password">
+<button onclick="register()">Register, nipe code yangu</button>
+<h3>Login</h3>
+<input id="lcode" placeholder="Code yako, MC-123456">
+<input id="lpass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="err" style="color:#ff6b6b"></p></div></div>
+<div id="home" style="display:none">
+<header><span>MyChat</span><span><span onclick="statusPick()">📷</span> <span onclick="menu()" style="padding:0 8px">⋮</span></span></header>
+<div class="search">🔍 Search</div>
+<div class="chips"><span class="chip on" onclick="setFilter('all',this)">All</span>
+<span class="chip" onclick="setFilter('unread',this)">Unread</span><span class="chip" onclick="setFilter('fav',this)">Favourites</span>
+<span class="chip" onclick="setFilter('groups',this)">Groups</span></div>
+<div class="box"><b id="myinfo"></b>
+<input id="fcode" placeholder="Code ya mtu, MC-...">
+<button onclick="addFriend()">Add kwa code</button></div>
+<div id="friends"></div>
+<button class="fab" onclick="fcode.focus()">+</button>
+<nav><span onclick="drawFriends();scrollTo(0,0)">💬<br>Chats</span><span onclick="showStatus()">⭕<br>Updates</span>
+<span onclick="alert('Groups zinakuja, tunazitengeneza next')">👥<br>Communities</span><span onclick="navCall()">📞<br>Calls</span></nav></div>
+<div id="room"><header><span onclick="back()">←</span>
+<span id="rname2"></span></header><div id="msgs"></div>
+<div id="bar"><input id="text" placeholder="Message">
+<button onclick="photo.click()">📷</button><input type="file" id="photo" accept="image/*" hidden onchange="sendPhoto(this)"><button id="mic" onclick="voice()">🎤</button><button onclick="send()">➤</button></div></div>
+<script>window.onerror=function(m){alert('ERROR: '+m)};
+let me=(function(){try{return JSON.parse(localStorage.me||'null')}catch(e){localStorage.removeItem('me');return null}})(),cur=null,timer=null;
+let friends=(function(){try{return JSON.parse(localStorage.friends||'[]')}catch(e){localStorage.removeItem('friends');return []}})();
+async function post(p,b){let r=await fetch(p,{method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(b)});return r.json()}
+async function register(){let u=await post('/register',
+{name:rname.value.trim(),pass:rpass.value});
+if(u.error)return err.textContent=u.error;saveMe(u)}
+async function login(){let u=await post('/login',
+{code:lcode.value.trim().toUpperCase(),pass:lpass.value});
+if(u.error)return err.textContent=u.error;saveMe(u)}
+function saveMe(u){me=u;localStorage.me=JSON.stringify(u);showHome()}
+function showHome(){document.getElementById('auth').style.display='none';
+document.getElementById('room').style.display='none';document.getElementById('home').style.display='block';
+document.getElementById('myinfo').textContent=me.name+' • Code yako: '+me.code;drawFriends()}
+function drawFriends(){drawStatus();friends=friends.filter(f=>f&&f.name&&f.code);localStorage.friends=JSON.stringify(friends);let box=document.getElementById('friends');
+box.innerHTML='';let show=friends;if(window._filter=='fav')show=friends.filter(f=>f.fav);if(window._filter=='groups')show=[];if(window._filter=='unread')show=friends.filter(f=>window._unread&&window._unread[f.code]);if(!show.length)box.innerHTML='<p style="text-align:center;color:#888">Hakuna chats hapa</p>';show.forEach(f=>{let d=document.createElement('div');
+d.className='chat';
+d.innerHTML='<div class="avatar">'+f.name[0]+'</div><div><b>'+
+f.name+'</b><br><small>'+f.code+(window._unread&&window._unread[f.code]?' • '+window._unread[f.code]+' unread':'')+'</small></div>';
+let st=document.createElement('span');st.textContent=f.fav?' ⭐':' ☆';st.style.fontSize='20px';st.onclick=e=>{e.stopPropagation();f.fav=!f.fav;localStorage.friends=JSON.stringify(friends);drawFriends()};d.appendChild(st);d.onclick=()=>openChat(f);box.appendChild(d)})}
+async function addFriend(){let c=fcode.value.trim().toUpperCase();
+let r=await fetch('/find?code='+c),f=await r.json();
+if(f.error)return alert(f.error);
+if(!friends.find(x=>x.code==f.code)){friends.push(f);
+localStorage.friends=JSON.stringify(friends)}openChat(f)}
+function openChat(f){cur=f;document.getElementById('home').style.display='none';
+document.getElementById('room').style.display='flex';document.getElementById('rname2').textContent=f.name;load();
+clearInterval(timer);timer=setInterval(load,3000)}
+async function load(){if(!cur)return;
+let r=await fetch('/messages?token='+me.token+'&with='+cur.code);
+let list=await r.json();let sig=cur.code+JSON.stringify(list.map(m=>[m.time,m.read,m.text]));if(sig==window._sig)return;window._sig=sig;msgs.innerHTML='';
+list.forEach(m=>{let d=document.createElement('div');
+d.className='msg '+(m.from==me.code?'me':'them');
+if(m.image){let im=document.createElement('img');im.src=m.image;im.style.cssText='max-width:220px;border-radius:8px;display:block';d.appendChild(im)}else if(m.audio){let a=document.createElement('audio');a.controls=true;a.src=m.audio;d.appendChild(a)}else d.textContent=m.text+' ';
+let s=document.createElement('small');
+s.textContent=(m.time?new Date(m.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(m.from==me.code?(m.read?' ✓✓':' ✓')+(m.edited?' edited':''):'');
+d.appendChild(s);if(m.from==me.code){if(!m.audio&&!m.image){let e=document.createElement('span');e.textContent=' ✏️';e.onclick=async()=>{let t=prompt('Edit message:',m.text);if(t&&t.trim()&&t!=m.text){await post('/edit',{token:me.token,time:m.time,text:t});window._sig='';load()}};d.appendChild(e)}let x=document.createElement('span');x.textContent=' 🗑';x.onclick=async()=>{let c=prompt('Futa:\n1. Hii tu\n2. Zote zangu kwa huyu mtu');if(c=='1')await post('/delete',{token:me.token,time:m.time});else if(c=='2')await post('/delete',{token:me.token,all:1,to:cur.code});else return;window._sig='';load()};d.appendChild(x)}msgs.appendChild(d)});
+msgs.scrollTop=msgs.scrollHeight}
+async function send(){let t=text.value.trim();if(!t||!cur)return;
+text.value='';let ob=JSON.parse(localStorage.outbox||'[]');ob.push({id:Date.now()+'-'+Math.random(),to:cur.code,text:t});localStorage.outbox=JSON.stringify(ob);flushOutbox()}
+function back(){clearInterval(timer);cur=null;showHome()}
+if(me)showHome();
 
-    socket.on("chat message", (msg) => {
-      const li = document.createElement("li");
-      li.textContent = msg;
-      messages.appendChild(li);
-      window.scrollTo(0, document.body.scrollHeight);
-    });
-  </script>
-</body>
-</html>
+let rec,chunks=[];
+async function voice(){
+ if(rec&&rec.state=='recording'){rec.stop();mic.textContent='🎤';return}
+ try{
+  let st=await navigator.mediaDevices.getUserMedia({audio:true});
+  rec=new MediaRecorder(st,{audioBitsPerSecond:32000});chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());
+   let r=new FileReader();
+   r.onload=()=>post('/send',{token:me.token,to:cur.code,text:'',audio:r.result}).then(load);
+   r.readAsDataURL(new Blob(chunks,{type:rec.mimeType}))};
+  rec.start(1000);mic.textContent='⏹️';
+ }catch(e){alert('Mic imekataliwa: '+e.message)}
+}
+
+async function setFilter(f,el){window._filter=f;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');if(f=='unread'){let r=await fetch('/unread?token='+me.token);window._unread=await r.json()}drawFriends()}
+
+async function setFilter(f,el){window._filter=f;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');if(f=='unread'){let r=await fetch('/unread?token='+me.token);window._unread=await r.json()}drawFriends()}
+
+function sendPhoto(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=async()=>{await post('/send',{token:me.token,to:cur.code,text:'',image:r.result});window._sig='';load()};r.readAsDataURL(f);inp.value=''}
+
+function menu(){let c=prompt('Menu:\n1. Profile yangu\n2. Logout\n3. Ona Status\n\nAndika namba:');if(c=='1')alert('Jina: '+me.name+'\nCode: '+me.code);if(c=='3')showStatus();if(c=='2'&&confirm('Logout?')){localStorage.removeItem('me');location.reload()}}
+function statusPick(){let i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{let r=new FileReader();r.onload=async()=>{await post('/status',{token:me.token,image:r.result});alert('Status imewekwa')};r.readAsDataURL(i.files[0])};i.click()}
+async function showStatus(){let list=await post('/statuses',{token:me.token});if(!list.length)return alert('Hakuna status bado');let d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000;color:#fff;overflow:auto;z-index:99;padding:10px';d.innerHTML='<button onclick="this.parentNode.remove()">Funga</button>'+list.slice().reverse().map(x=>'<p>'+x.name+'</p><img src="'+x.image+'" style="width:100%">').join('');document.body.appendChild(d)}
+let _sb=0;async function drawStatus(){if(_sb||!me)return;_sb=1;try{let list=await post('/statuses',{token:me.token});let seen={};list.forEach(x=>seen[x.code]=x);let h='<div onclick="statusPick()" style="text-align:center;min-width:60px"><div style="width:56px;height:56px;border-radius:50%;background:#075e54;color:#fff;font-size:28px;line-height:56px;margin:auto">+</div><small>Yangu</small></div>';Object.values(seen).forEach(x=>{h+='<div onclick="showStatus()" style="text-align:center;min-width:60px"><img src="'+x.image+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #25d366"><br><small>'+x.name+'</small></div>'});srow.innerHTML=h}catch(e){} _sb=0}
+function navCall(){if(!friends.length)return alert('Huna rafiki bado');let c=prompt('Piga simu kwa nani?\n'+friends.map((x,i)=>(i+1)+'. '+x.name).join('\n'));let x=friends[c-1];if(x)alert('Inapiga '+x.name+'... (calls za sauti zinakuja)')}
+let _fl=0;async function flushOutbox(){if(_fl||!me)return;_fl=1;let ob=JSON.parse(localStorage.outbox||'[]');while(ob.length){try{let r=await post('/send',{token:me.token,to:ob[0].to,text:ob[0].text,id:ob[0].id});if(!r||r.error)break;ob.shift();localStorage.outbox=JSON.stringify(ob)}catch(e){break}}_fl=0;window._sig='';if(cur)load()}
+if(location.search.includes('clear=1'))localStorage.removeItem('outbox');setInterval(flushOutbox,3000);addEventListener('online',flushOutbox);
+</script>
+</body></html>
