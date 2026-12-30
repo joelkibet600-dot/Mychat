@@ -1,24 +1,41 @@
-const express = require("express");
-const http = require("http");
-const { Server } = require("socket.io");
 
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server);
-
-app.use(express.static(__dirname));
-
-app.get("/", (req, res) => {
-  res.sendFile(__dirname + "/index.html");
-});
-
-io.on("connection", (socket) => {
-  socket.on("chat message", (msg) => {
-    io.emit("chat message", msg);
-  });
-});
-
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log("Server running on port " + PORT);
-});
+const http=require('http'),fs=require('fs');
+let db={users:[],msgs:[]};
+try{db=JSON.parse(fs.readFileSync('data.json'))}catch(e){} if(!db.statuses)db.statuses=[];
+const save=()=>fs.writeFileSync('data.json',JSON.stringify(db));
+const send=(r,o)=>{r.writeHead(200,{'Content-Type':'application/json'});r.end(JSON.stringify(o))};
+const body=q=>new Promise(ok=>{let d='';q.on('data',c=>d+=c);q.on('end',()=>ok(JSON.parse(d||'{}')))});
+const me=t=>db.users.find(u=>u.token==t);
+http.createServer(async(q,r)=>{
+let u=new URL(q.url,'http://x'),p=u.pathname;
+if(p=='/'){r.writeHead(200,{'Content-Type':'text/html'});return r.end(fs.readFileSync('index.html'))}
+if(p=='/register'){let b=await body(q);
+if(!b.name||!b.pass)return send(r,{error:'Weka jina na password'});
+let code;do{code='MC-'+Math.floor(100000+Math.random()*900000)}
+while(db.users.find(x=>x.code==code));
+if(db.users.some(x=>x.name.toLowerCase()==b.name.toLowerCase()))return send(r,{error:'Jina hili lipo, ingia kwa code yako'});let user={name:b.name,pass:b.pass,code,token:Math.random().toString(36).slice(2)};
+db.users.push(user);save();return send(r,user)}
+if(p=='/login'){let b=await body(q);
+let user=db.users.find(x=>x.code==b.code&&x.pass==b.pass);
+return send(r,user||{error:'Code ama password si sahihi'})}
+if(p=='/find'){let user=db.users.find(x=>x.code==u.searchParams.get('code'));
+return send(r,user?{name:user.name,code:user.code}:{error:'Huyo mtu hajapatikana'})}
+if(p=='/send'){let b=await body(q),from=me(b.token);
+if(!from)return send(r,{error:'Login tena'});
+if(Buffer.byteLength(b.text||'')>5000000)return send(r,{error:'Message imezidi 1 KB'});
+let to=db.users.find(x=>x.code==b.to);
+if(!to)return send(r,{error:'Recipient hajapatikana'});
+if(b.id&&db.msgs.some(x=>x.id==b.id))return send(r,{ok:1});let m={id:b.id||null,from:from.code,to:to.code,text:b.text,audio:b.audio||null,image:b.image||null,time:Date.now()};
+db.msgs.push(m);save();return send(r,m)}
+if(p=='/status'){let b=await body(q),from=me(b.token);if(!from)return send(r,{error:'no'});db.statuses.push({code:from.code,name:from.name,image:b.image||null,time:Date.now()});save();return send(r,{ok:1})}
+if(p=='/statuses'){let b=await body(q);if(!me(b.token))return send(r,{error:'no'});return send(r,db.statuses.filter(x=>Date.now()-x.time<864e5).slice(-50))}
+if(p=='/delete'){let b=await body(q),from=me(b.token);if(!from)return send(r,{error:'no'});db.msgs=db.msgs.filter(m=>b.all?!(m.from==from.code&&m.to==b.to):!(m.time==b.time&&m.from==from.code));save();return send(r,{ok:1})}
+if(p=='/edit'){let b=await body(q),from=me(b.token);if(!from)return send(r,{error:'no'});let m=db.msgs.find(m=>m.time==b.time&&m.from==from.code);if(m&&b.text&&b.text.trim()){m.text=b.text.slice(0,1000);m.edited=1;save()}return send(r,{ok:1})}
+if(p=='/unread'){let from=me(u.searchParams.get('token'));if(!from)return send(r,{});let c={};db.msgs.forEach(m=>{if(m.to==from.code&&!m.read)c[m.from]=(c[m.from]||0)+1});return send(r,c)}
+if(p=='/unread'){let from=me(u.searchParams.get('token'));if(!from)return send(r,{});let c={};db.msgs.forEach(m=>{if(m.to==from.code&&!m.read)c[m.from]=(c[m.from]||0)+1});return send(r,c)}
+if(p=='/messages'){let from=me(u.searchParams.get('token')),other=u.searchParams.get('with');
+if(!from)return send(r,{error:'Login tena'});
+return send(r,db.msgs.filter(m=>
+(m.from==from.code&&m.to==other)||(m.from==other&&m.to==from.code)))}
+send(r,{error:'Not found'});
+}).listen(process.env.PORT||3000,()=>console.log('MyChat iko http://localhost:3000'))
