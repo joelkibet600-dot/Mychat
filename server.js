@@ -35,7 +35,7 @@ if(p=='/unread'){let from=me(u.searchParams.get('token'));if(!from)return send(r
 if(p=='/unread'){let from=me(u.searchParams.get('token'));if(!from)return send(r,{});let c={};db.msgs.forEach(m=>{if(m.to==from.code&&!m.read)c[m.from]=(c[m.from]||0)+1});return send(r,c)}
 if(p=='/messages'){let from=me(u.searchParams.get('token')),other=u.searchParams.get('with');
 if(!from)return send(r,{error:'Login tena'});
-return send(r,db.msgs.filter(m=>
+db.msgs.forEach(m=>{if(m.from==other&&m.to==from.code)m.read=1});save();return send(r,db.msgs.filter(m=>
 (m.from==from.code&&m.to==other)||(m.from==other&&m.to==from.code)))}
 send(r,{error:'Not found'});
 }).listen(process.env.PORT||3000,()=>console.log('MyChat iko http://localhost:3000'));
