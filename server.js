@@ -38,4 +38,4 @@ if(!from)return send(r,{error:'Login tena'});
 return send(r,db.msgs.filter(m=>
 (m.from==from.code&&m.to==other)||(m.from==other&&m.to==from.code)))}
 send(r,{error:'Not found'});
-}).listen(process.env.PORT||3000,()=>console.log('MyChat iko http://localhost:3000'))
+}).listen(process.env.PORT||3000,()=>console.log('MyChat iko http://localhost:3000'));
