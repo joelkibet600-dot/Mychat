@@ -16,7 +16,7 @@ display:flex;justify-content:space-around;padding:12px 0;font-size:13px}
 .fab{position:fixed;right:18px;bottom:82px;width:58px;height:58px;
 border-radius:18px;background:#00a884;color:#000;font-size:30px}
 #room{display:none;height:100vh;flex-direction:column}
-#msgs{flex:1;overflow:auto;padding:12px}
+#msgs{flex:1;overflow:auto;padding:12px}#friends{overflow-y:auto;max-height:calc(100dvh - 260px);padding-bottom:90px}
 .msg{background:#1f2c34;padding:10px;border-radius:10px;margin:6px;max-width:75%}
 .me{background:#005c4b;margin-left:auto}
 #bar{display:flex;padding:10px;gap:8px}#bar input{flex:1;border-radius:25px}
@@ -120,7 +120,7 @@ function statusPick(){let i=document.createElement('input');i.type='file';i.acce
 async function showStatus(){let list=await post('/statuses',{token:me.token});if(!list.length)return alert('Hakuna status bado');let d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000;color:#fff;overflow:auto;z-index:99;padding:10px';d.innerHTML='<button onclick="this.parentNode.remove()">Funga</button>'+list.slice().reverse().map(x=>'<p>'+x.name+'</p><img src="'+x.image+'" style="width:100%">').join('');document.body.appendChild(d)}
 let _sb=0;async function drawStatus(){if(_sb||!me)return;_sb=1;try{let list=await post('/statuses',{token:me.token});let seen={};list.forEach(x=>seen[x.code]=x);let h='<div onclick="statusPick()" style="text-align:center;min-width:60px"><div style="width:56px;height:56px;border-radius:50%;background:#075e54;color:#fff;font-size:28px;line-height:56px;margin:auto">+</div><small>Yangu</small></div>';Object.values(seen).forEach(x=>{h+='<div onclick="showStatus()" style="text-align:center;min-width:60px"><img src="'+x.image+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #25d366"><br><small>'+x.name+'</small></div>'});srow.innerHTML=h}catch(e){} _sb=0}
 function navCall(){if(!friends.length)return alert('Huna rafiki bado');let c=prompt('Piga simu kwa nani?\n'+friends.map((x,i)=>(i+1)+'. '+x.name).join('\n'));let x=friends[c-1];if(x)alert('Inapiga '+x.name+'... (calls za sauti zinakuja)')}
-let _fl=0;async function flushOutbox(){if(_fl||!me)return;_fl=1;let ob=JSON.parse(localStorage.outbox||'[]');while(ob.length){try{let r=await post('/send',{token:me.token,to:ob[0].to,text:ob[0].text,id:ob[0].id});if(!r||r.error)break;ob.shift();localStorage.outbox=JSON.stringify(ob)}catch(e){break}}_fl=0;window._sig='';if(cur)load()}
+let _fl=0;async function flushOutbox(){if(_fl||!me)return;_fl=1;let ob=JSON.parse(localStorage.outbox||'[]');while(ob.length){try{let r=await post('/send',{token:me.token,to:ob[0].to,text:ob[0].text,id:ob[0].id});if(!r||r.error){alert(r&&r.error);break;}ob.shift();localStorage.outbox=JSON.stringify(ob)}catch(e){break}}_fl=0;window._sig='';if(cur)load()}
 if(location.search.includes('clear=1'))localStorage.removeItem('outbox');setInterval(flushOutbox,3000);addEventListener('online',flushOutbox);
 </script>
 </body></html>
