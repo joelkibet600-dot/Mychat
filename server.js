@@ -8,9 +8,9 @@ const body=q=>new Promise(ok=>{let d='';q.on('data',c=>d+=c);q.on('end',()=>ok(J
 const me=t=>db.users.find(u=>u.token==t);
 http.createServer(async(q,r)=>{
 let u=new URL(q.url,'http://x'),p=u.pathname;
-if(p=='/'){r.writeHead(200,{'Content-Type':'text/html'});return r.end(fs.readFileSync('index.html'))}if(['/manifest.json','/sw.js','/icon-192.png','/icon-512.png'].includes(p)){try{let f=fs.readFileSync('.'+p);r.writeHead(200,{'Content-Type':p.endsWith('.json')?'application/manifest+json':p.endsWith('.js')?'text/javascript':'image/png'});return r.end(f)}catch(e){r.writeHead(404);return r.end('Not found')}}
+if(p=='/'){r.writeHead(200,{'Content-Type':'text/html'});return r.end(fs.readFileSync('index.html'))}if(['/manifest.json','/sw.js','/icon-192.png','/icon-512.png','/icon.svg'].includes(p)){try{let f=fs.readFileSync('.'+p);r.writeHead(200,{'Content-Type':p.endsWith('.json')?'application/manifest+json':p.endsWith('.js')?'text/javascript':p.endsWith('.svg')?'image/svg+xml':'image/png'});return r.end(f)}catch(e){r.writeHead(404);return r.end('Not found')}}
 if(p=='/register'){let b=await body(q);
-if(!b.name||!b.pass)return send(r,{error:'Weka jina na password'});
+if(!b.name||!b.pass)return send(r,{error:'Weka jina na password'});,'/icon.svg'
 let code;do{code='MC-'+Math.floor(100000+Math.random()*900000)}
 while(db.users.find(x=>x.code==code));
 if(db.users.some(x=>x.name.toLowerCase()==b.name.toLowerCase()))return send(r,{error:'Jina hili lipo, ingia kwa code yako'});let user={name:b.name,pass:b.pass,code,token:Math.random().toString(36).slice(2)};
