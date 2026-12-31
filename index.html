@@ -37,3 +37,6 @@ function readFile(input,cb){let f=input.files[0];if(!f)return alert("Chagua pich
 function sendPhoto(){readFile(photo,img=>send({image:img}))}
 function postStatus(){readFile(statusPhoto,async img=>{let r=await post("/status",{token:me.token,image:img});alert(r.error||"Status imepostiwa")})}
 async function showStatuses(){let ss=await post("/statuses",{token:me.token});statuses.innerHTML="";if(ss.error)return alert(ss.error);ss.forEach(s=>{let d=document.createElement("div");d.textContent=s
+setInterval(load,3000);
+if(me)start();
+</script></body></html>
