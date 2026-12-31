@@ -71,7 +71,7 @@ d.className='chat';
 d.innerHTML='<div class="avatar">'+f.name[0]+'</div><div><b>'+
 f.name+'</b><br><small>'+f.code+(window._unread&&window._unread[f.code]?' • '+window._unread[f.code]+' unread':'')+'</small></div>';
 let st=document.createElement('span');st.textContent=f.fav?' ⭐':' ☆';st.style.fontSize='20px';st.onclick=e=>{e.stopPropagation();f.fav=!f.fav;localStorage.friends=JSON.stringify(friends);drawFriends()};d.appendChild(st);d.onclick=()=>openChat(f);box.appendChild(d)})}
-async function addFriend(){async function addFriend(){if(!fcode.value.trim())return;let c=fcode.value.trim().toUpperCase();let c=fcode.value.trim().toUpperCase();
+async function addFriend(){if(!fcode.value.trim())return;let c=fcode.value.trim().toUpperCase();let c=fcode.value.trim().toUpperCase();
 let r=await fetch('/find?code='+c),f=await r.json();
 if(f.error)return ferr.textContent=f.error;
 if(!friends.find(x=>x.code==f.code)){friends.push(f);
