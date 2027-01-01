@@ -148,5 +148,17 @@ let _prevUn=null;setInterval(()=>{if(!window._unread)return;
 let tot=Object.values(window._unread).reduce((a,b)=>a+b,0);
 if(_prevUn!==null&&tot>_prevUn&&!cur){try{let ac=new(window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(ac.currentTime+.25)}catch(e){}navigator.vibrate&&navigator.vibrate(200)}
 _prevUn=tot},3000);
+ let _st3=document.createElement('style');
+_st3.textContent='.msg{-webkit-touch-callout:none;user-select:none}.msg img{pointer-events:none}';
+document.head.appendChild(_st3);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.msg'))e.preventDefault()});
+let _last=JSON.parse(localStorage.lastChat||'{}'),_pu={};
+function sortChats(){let b=friends.map(f=>f.code).join();
+friends.sort((a,c)=>(_last[c.code]||0)-(_last[a.code]||0));
+if(b!=friends.map(f=>f.code).join()){localStorage.friends=JSON.stringify(friends);if(!cur)drawFriends()}}
+setInterval(()=>{if(cur)_last[cur.code]=Date.now();
+if(window._unread)for(let k in window._unread)if(window._unread[k]>(_pu[k]||0))_last[k]=Date.now();
+_pu=Object.assign({},window._unread||{});
+localStorage.lastChat=JSON.stringify(_last);sortChats()},1000);
 </script>
 </body></html>
