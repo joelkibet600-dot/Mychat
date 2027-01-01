@@ -29,6 +29,7 @@ db.msgs.push(m);save();return send(r,m)}
 if(p=='/status'){let b=await body(q),from=me(b.token);if(!from)return send(r,{error:'no'});db.statuses.push({code:from.code,name:from.name,image:b.image||null,time:Date.now()});save();return send(r,{ok:1})}
 if(p=='/statuses'){let b=await body(q);if(!me(b.token))return send(r,{error:'no'});return send(r,db.statuses.filter(x=>Date.now()-x.time<864e5).slice(-50))}
 if(p=='/delete'){let b=await body(q),from=me(b.token);if(!from)return send(r,{error:'no'});db.msgs=db.msgs.filter(m=>b.all?!(m.from==from.code&&m.to==b.to):!(m.time==b.time&&m.from==from.code));save();return send(r,{ok:1})}
+  if(p=='/deletestatus'){let b=await body(q),from=me(b.token);if(!from)return send(r,{error:'no'});db.statuses=db.statuses.filter(x=>!(x.code==from.code&&x.time==b.time));save();return send(r,{ok:1})}
 if(p=='/edit'){let b=await body(q),from=me(b.token);if(!from)return send(r,{error:'no'});let m=db.msgs.find(m=>m.time==b.time&&m.from==from.code);if(m&&b.text&&b.text.trim()){m.text=b.text.slice(0,1000);m.edited=1;save()}return send(r,{ok:1})}
   if(p=='/chats'){let from=me(u.searchParams.get('token'));if(!from)return send(r,[]);let codes=[...new Set(db.msgs.filter(m=>m.to==from.code||m.from==from.code).map(m=>m.from==from.code?m.to:m.from))];return send(r,codes.map(c=>{let user=db.users.find(x=>x.code==c);return{name:user?user.name:c,code:c}}))}
 if(p=='/unread'){let from=me(u.searchParams.get('token'));if(!from)return send(r,{});let c={};db.msgs.forEach(m=>{if(m.to==from.code&&!m.read)c[m.from]=(c[m.from]||0)+1});return send(r,c)}
