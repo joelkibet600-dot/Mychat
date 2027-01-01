@@ -124,5 +124,6 @@ let _fl=0;async function flushOutbox(){if(_fl||!me)return;_fl=1;let ob=JSON.pars
 if(location.search.includes('clear=1'))localStorage.removeItem('outbox');setInterval(flushOutbox,3000);addEventListener('online',flushOutbox);
  async function loadChats(){if(!me)return;try{let list=await(await fetch('/chats?token='+me.token)).json();let un=await(await fetch('/unread?token='+me.token)).json();let changed=JSON.stringify(un)!=JSON.stringify(window._unread||{});window._unread=un;list.forEach(p=>{if(!friends.find(f=>f.code==p.code)){friends.push(p);changed=true}});if(changed){localStorage.friends=JSON.stringify(friends);if(!cur)drawFriends()}}catch(e){}}
 setInterval(loadChats,3000);loadChats();
+ let _hid=['MC-731393','MC-805199','MC-701186'];setInterval(()=>{if(friends.some(f=>_hid.includes(f.code))){friends=friends.filter(f=>!_hid.includes(f.code));localStorage.friends=JSON.stringify(friends);if(!cur)drawFriends()}},1000);
 </script>
 </body></html>
