@@ -67,7 +67,7 @@ document.getElementById('room').style.display='none';document.getElementById('ho
 document.getElementById('myinfo').textContent=me.name+' • Code yako: '+me.code;drawFriends()}
 function drawFriends(){drawStatus();friends=friends.filter(f=>f&&f.name&&f.code);localStorage.friends=JSON.stringify(friends);let box=document.getElementById('friends');
 box.innerHTML='';let show=friends;if(window._filter=='fav')show=friends.filter(f=>f.fav);if(window._filter=='groups')show=[];if(window._filter=='unread')show=friends.filter(f=>window._unread&&window._unread[f.code]);if(!show.length)box.innerHTML='<p style="text-align:center;color:#888">Hakuna chats hapa</p>';show.forEach(f=>{let d=document.createElement('div');
-d.className='chat';
+show.forEach(f=>{let d=document.createElement('div');d.className='chat';
 d.innerHTML='<div class="avatar">'+f.name[0]+'</div><div><b>'+
 f.name+'</b><br><small>'+f.code+(window._unread&&window._unread[f.code]?' • '+window._unread[f.code]+' unread':'')+'</small></div>';
 let st=document.createElement('span');st.textContent=f.fav?' ⭐':' ☆';st.style.fontSize='20px';st.onclick=e=>{e.stopPropagation();f.fav=!f.fav;localStorage.friends=JSON.stringify(friends);drawFriends()};d.appendChild(st);d.onclick=()=>openChat(f);box.appendChild(d)})}
