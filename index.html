@@ -122,5 +122,7 @@ let _sb=0;async function drawStatus(){if(_sb||!me)return;_sb=1;try{let list=awai
 function navCall(){if(!friends.length)return alert('Huna rafiki bado');let c=prompt('Piga simu kwa nani?\n'+friends.map((x,i)=>(i+1)+'. '+x.name).join('\n'));let x=friends[c-1];if(x)alert('Inapiga '+x.name+'... (calls za sauti zinakuja)')}
 let _fl=0;async function flushOutbox(){if(_fl||!me)return;_fl=1;let ob=JSON.parse(localStorage.outbox||'[]');while(ob.length){try{let r=await post('/send',{token:me.token,to:ob[0].to,text:ob[0].text,id:ob[0].id});if(!r||r.error){alert(r&&r.error);break;}ob.shift();localStorage.outbox=JSON.stringify(ob)}catch(e){break}}_fl=0;window._sig='';if(cur)load()}
 if(location.search.includes('clear=1'))localStorage.removeItem('outbox');setInterval(flushOutbox,3000);addEventListener('online',flushOutbox);
+ async function loadChats(){if(!me)return;try{let list=await(await fetch('/chats?token='+me.token)).json();let un=await(await fetch('/unread?token='+me.token)).json();let changed=JSON.stringify(un)!=JSON.stringify(window._unread||{});window._unread=un;list.forEach(p=>{if(!friends.find(f=>f.code==p.code)){friends.push(p);changed=true}});if(changed){localStorage.friends=JSON.stringify(friends);if(!cur)drawFriends()}}catch(e){}}
+setInterval(loadChats,3000);loadChats();
 </script>
 </body></html>
