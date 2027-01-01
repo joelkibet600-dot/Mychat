@@ -126,5 +126,6 @@ if(location.search.includes('clear=1'))localStorage.removeItem('outbox');setInte
 setInterval(loadChats,3000);loadChats();
  let _hid=['MC-731393','MC-805199','MC-701186'];setInterval(()=>{if(friends.some(f=>_hid.includes(f.code))){friends=friends.filter(f=>!_hid.includes(f.code));localStorage.friends=JSON.stringify(friends);if(!cur)drawFriends()}},1000);
  let _del=JSON.parse(localStorage.delCodes||'[]');setInterval(()=>{let b=friends.length;friends=friends.filter(f=>!_del.includes(f.code));if(b!=friends.length){localStorage.friends=JSON.stringify(friends);if(!cur)drawFriends()}document.querySelectorAll('.chat').forEach(d=>{if(d.dataset.del)return;let m=d.textContent.match(/MC-\d+/);if(!m)return;d.dataset.del=1;let x=document.createElement('span');x.textContent=' 🗑';x.style.cssText='font-size:20px;margin-left:auto;padding:8px';x.onclick=e=>{e.stopPropagation();if(confirm('Delete chat hii?')){_del.push(m[0]);localStorage.delCodes=JSON.stringify(_del);friends=friends.filter(f=>f.code!=m[0]);localStorage.friends=JSON.stringify(friends);drawFriends()}};d.appendChild(x)})},800);
+ setInterval(()=>{if(window._unread){let c=_del.filter(x=>window._unread[x]);if(c.length){_del=_del.filter(x=>!window._unread[x]);localStorage.delCodes=JSON.stringify(_del)}}},500);
 </script>
 </body></html>
