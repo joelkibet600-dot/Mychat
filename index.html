@@ -143,7 +143,7 @@ document.addEventListener('touchmove',e=>{if(!_el)return;let dx=e.touches[0].cli
 document.addEventListener('touchend',e=>{if(!_el)return;let dx=e.changedTouches[0].clientX-_sx;_el.style.transform='';
 if(dx>55){let q=_el.querySelector('img')?'📷 Photo':_el.querySelector('audio')?'🎤 Voice note':_el.textContent.replace(/✏️|🗑/g,'').replace(/\d{1,2}:\d{2}\s*(AM|PM)?\s*✓*✓?/i,'').trim().slice(0,80);showReply(q)}_el=null});
 let _origSend=send;send=function(){let t=document.getElementById('text');
-if(_reply&&t.value.trim()){let ob=JSON.parse(localStorage.outbox||'[]');ob.push({id:Date.now()+'-'+Math.random(),to:cur.code,text:'↩️ "'+_reply+'"\n'+t.value.trim()});localStorage.outbox=JSON.stringify(ob);t.value='';_reply=null;_rb.style.display='none';flushOutbox();return}_origSend()};
+if(_reply&&t.value.trim()){t.value='↩️ "'+_reply+'"\n'+t.value;_reply=null;_rb.style.display='none'}_origSend()};
 if(_reply&&t.value.trim()){t.value='↩️ "'+_reply+'"\n'+t.value;_reply=null;_rb.style.display='none'}_origSend()};
 let _prevUn=null;setInterval(()=>{if(!window._unread)return;
 let tot=Object.values(window._unread).reduce((a,b)=>a+b,0);
@@ -175,5 +175,7 @@ b.textContent='🗑 Delete status yangu';b.style.background='#f15c6d';
 b.onclick=()=>delStatus(x.time,b);w.appendChild(b)}d.appendChild(w)});
 document.body.appendChild(d)};
  let _st4=document.createElement('style');_st4.textContent='.msg{white-space:pre-line}';document.head.appendChild(_st4);
+ let _sendOld=send;send=function(){let t=document.getElementById('text');if(_reply&&t.value.trim()){let ob=JSON.parse(localStorage.outbox||'[]');ob.push({id:Date.now()+'-'+Math.random(),to:cur.code,text:'↩️ "'+_reply+'"\n'+t.value.trim()});localStorage.outbox=JSON.stringify(ob);t.value='';_reply=null;_rb.style.display='none';flushOutbox();return}_sendOld()};
+setInterval(()=>{document.querySelectorAll('.chat').forEach(d=>{if(d.dataset.del2)return;let m=d.textContent.match(/(?:MC-)?\d{6}/);if(!m)return;d.dataset.del2=1;let x=document.createElement('span');x.textContent=' 🗑';x.style.cssText='font-size:20px;margin-left:auto;padding:8px';x.onclick=e=>{e.stopPropagation();if(confirm('Delete chat hii?')){_del.push(m[0]);localStorage.delCodes=JSON.stringify(_del);friends=friends.filter(f=>f.code!=m[0]);localStorage.friends=JSON.stringify(friends);drawFriends()}};d.appendChild(x)})},800);
 </script>
 </body></html>
