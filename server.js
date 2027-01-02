@@ -10,7 +10,7 @@ let u=new URL(q.url,'http://x'),p=u.pathname;
 if(p=='/'){r.writeHead(200,{'Content-Type':'text/html'});return r.end(fs.readFileSync('index.html'))}if(['/.well-known/assetlinks.json','/manifest.json','/sw.js','/icon-192.png','/icon-512.png','/icon.svg'].includes(p)){try{let f=fs.readFileSync('.'+p);r.writeHead(200,{'Content-Type':p.endsWith('assetlinks.json')?'application/json':p.endsWith('.json')?'application/manifest+json':p.endsWith('.js')?'text/javascript':p.endsWith('.svg')?'image/svg+xml':'image/png'});return r.end(f)}catch(e){r.writeHead(404);return r.end('Not found')}}
 if(p=='/register'){let b=await body(q);
 if(!b.name||!b.pass)return send(r,{error:'Weka jina na password'});
-let code;do{code='MC-'+Math.floor(100000+Math.random()*900000)}
+let code;do{code=''+Math.floor(100000+Math.random()*900000)}
 while(db.users.find(x=>x.code==code));
 if(db.users.some(x=>x.name.toLowerCase()==b.name.toLowerCase()))return send(r,{error:'Jina hili lipo, ingia kwa code yako'});let user={name:b.name,pass:b.pass,code,token:Math.random().toString(36).slice(2)};
 db.users.push(user);save();return send(r,user)}
