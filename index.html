@@ -211,7 +211,9 @@ navCall=function(){if(!friends.length)return alert('No friends yet');let o=docum
  let _stZ=document.createElement('style');_stZ.textContent='.msg b{font-size:0!important;display:inline-block!important;width:22px!important;min-width:22px!important}.msg b::after{content:"✓✓";font-size:12px;color:#d1d5db}';document.head.appendChild(_stZ);
  let _stTm=document.createElement('style');_stTm.textContent='.msg b{width:auto!important;min-width:72px!important}.msg b::before{content:attr(data-t);font-size:11px;color:#d1d5db;margin-right:4px}';document.head.appendChild(_stTm);setInterval(()=>{document.querySelectorAll('.msg b').forEach(b=>{let m=(b.parentNode.textContent+b.textContent).match(/\d{1,2}:\d{2}/);if(m)b.dataset.t=m[0]})},200);
  let _stMe=document.createElement('style');_stMe.textContent='.me{width:fit-content!important;max-width:78%!important}.me span{flex:none!important}';document.head.appendChild(_stMe);
- 
+ let _timeFix=document.createElement('style');
+_timeFix.textContent='.msg small{display:inline-block!important;opacity:1!important;visibility:visible!important;font-size:11px!important;color:#cfd8dc!important;margin-left:6px!important}';
+document.head.appendChild(_timeFix);
  
 </script>
 </body></html>
