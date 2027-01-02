@@ -208,5 +208,6 @@ navCall=function(){if(!friends.length)return alert('No friends yet');let o=docum
  setInterval(()=>{document.querySelectorAll('.msg *').forEach(s=>{if(!s.children.length&&/^[✓✔\s]+$/.test(s.textContent))s.style.display='none'})},30);
  let _stT=document.createElement('style');_stT.textContent='.msg b{display:none!important}';document.head.appendChild(_stT);
  let _stF=document.createElement('style');_stF.textContent='.msg b{display:inline-block!important;min-width:78px;text-align:right;white-space:nowrap}';document.head.appendChild(_stF);
+ let _stZ=document.createElement('style');_stZ.textContent='.msg b{font-size:0!important;display:inline-block!important;width:22px!important;min-width:22px!important}.msg b::after{content:"✓✓";font-size:12px;color:#d1d5db}';document.head.appendChild(_stZ);
 </script>
 </body></html>
