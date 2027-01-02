@@ -202,5 +202,6 @@ navCall=function(){if(!friends.length)return alert('No friends yet');let o=docum
  setInterval(()=>{let on=cur&&friends.find(f=>f.code==cur.code)?._on;document.querySelectorAll('.msg span').forEach(s=>{if(/[✓✔]/.test(s.textContent)){s.innerHTML=s.innerHTML.replace(/[✓✔]+/g,'<b style="color:'+(on?'#34b7f1':'#d1d5db')+'">'+(on?'✓✓':'✓')+'</b>')}})},600);
  setInterval(()=>{let on=cur&&friends.find(f=>f.code==cur.code)?._on;document.querySelectorAll('.msg b').forEach(s=>{if(/[✓✔]/.test(s.textContent)){s.textContent=on?'✓✓':'✓';s.style.color=on?'#34b7f1':'#d1d5db'}})},50);
  let _al=window.alert;window.alert=m=>{if(String(m).startsWith('ERROR'))return;_al(m)};
+ let _stY=document.createElement('style');_stY.textContent='button{background:#facc15!important;color:#111827!important}';document.head.appendChild(_stY);
 </script>
 </body></html>
