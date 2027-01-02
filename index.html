@@ -214,6 +214,14 @@ navCall=function(){if(!friends.length)return alert('No friends yet');let o=docum
  let _timeFix=document.createElement('style');
 _timeFix.textContent='.msg small{display:inline-block!important;opacity:1!important;visibility:visible!important;font-size:11px!important;color:#cfd8dc!important;margin-left:6px!important}';
 document.head.appendChild(_timeFix);
- 
+ let _fix2=document.createElement('style');
+_fix2.textContent=`
+.me{display:block!important;transform:none!important;transition:none!important}
+.me small{display:inline!important;opacity:1!important;visibility:visible!important;font-size:11px!important;color:#fff!important;margin-left:6px!important}
+.me span{flex:none!important}
+.msg{transform:none!important;transition:none!important}
+.msg b{display:none!important}
+`;
+document.head.appendChild(_fix2);
 </script>
 </body></html>
