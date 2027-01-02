@@ -160,5 +160,18 @@ setInterval(()=>{if(cur)_last[cur.code]=Date.now();
 if(window._unread)for(let k in window._unread)if(window._unread[k]>(_pu[k]||0))_last[k]=Date.now();
 _pu=Object.assign({},window._unread||{});
 localStorage.lastChat=JSON.stringify(_last);sortChats()},1000);
+ async function delStatus(t,btn){if(!confirm('Delete status hii?'))return;
+await post('/deletestatus',{token:me.token,time:t});btn.parentNode.remove();_sb=0;drawStatus()}
+showStatus=async function(){let list=await post('/statuses',{token:me.token});
+if(!list.length)return alert('Hakuna status bado');
+let d=document.createElement('div');
+d.style.cssText='position:fixed;inset:0;background:#000;color:#fff;overflow:auto;z-index:99;padding:10px';
+d.innerHTML='<button onclick="this.parentNode.remove()">Funga</button>';
+list.slice().reverse().forEach(x=>{let w=document.createElement('div');
+w.innerHTML='<p>'+x.name+'</p><img src="'+x.image+'" style="width:100%">';
+if(x.code==me.code){let b=document.createElement('button');
+b.textContent='🗑 Delete status yangu';b.style.background='#f15c6d';
+b.onclick=()=>delStatus(x.time,b);w.appendChild(b)}d.appendChild(w)});
+document.body.appendChild(d)};
 </script>
 </body></html>
